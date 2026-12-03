@@ -9,9 +9,6 @@ namespace Game.Server;
 public sealed class RabbitGameEventPublisher(RabbitMqConnectionOptions options)
     : IGameEventPublisher, IAsyncDisposable
 {
-    public const string ExchangeName = "distributed-dice";
-    public const string TurnRoutingKey = "game.turn";
-    public const string ScoresRoutingKey = "game.scores";
     public RabbitMqConnectionOptions ConnectionOptions { get; } = options;
 
     private readonly SemaphoreSlim _connectionGate = new(1, 1);
@@ -36,7 +33,7 @@ public sealed class RabbitGameEventPublisher(RabbitMqConnectionOptions options)
 
     public async ValueTask PublishAsync(GameEvent gameEvent, CancellationToken cancellationToken)
     {
-        var message = RabbitGameEventSerializer.Serialize(gameEvent);
+        var message = RabbitGameEventSerializer.Serialize(gameEvent, ConnectionOptions);
         try
         {
             var channel = await GetChannelAsync(cancellationToken);

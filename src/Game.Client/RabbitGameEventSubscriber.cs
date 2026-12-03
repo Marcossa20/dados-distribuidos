@@ -14,9 +14,6 @@ public sealed class RabbitGameEventSubscriber(RabbitMqConnectionOptions options)
 {
     public RabbitMqConnectionOptions ConnectionOptions { get; } = options;
 
-    public const string ExchangeName = "distributed-dice";
-    public const string TurnRoutingKey = "game.turn";
-    public const string ScoresRoutingKey = "game.scores";
 
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
     private IConnection? _connection;
@@ -70,7 +67,7 @@ public sealed class RabbitGameEventSubscriber(RabbitMqConnectionOptions options)
                         try
                         {
                             events.Writer.TryWrite(
-                                RabbitGameEventDeserializer.Deserialize(delivery.RoutingKey, delivery.Body));
+                                RabbitGameEventDeserializer.Deserialize(delivery.RoutingKey, delivery.Body, ConnectionOptions));
                         }
                         catch (Exception exception) when (
                             exception is InvalidDataException or InvalidProtocolBufferException or FormatException)
