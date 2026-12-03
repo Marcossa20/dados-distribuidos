@@ -2,13 +2,23 @@ using Microsoft.Extensions.Configuration;
 
 namespace Game.Server;
 
-public sealed record RabbitMqConnectionOptions(string Host, string UserName, string Password, int Port = 5672)
+public sealed record RabbitMqConnectionOptions(
+    string Host,
+    string UserName,
+    string Password,
+    string ExchangeName,
+    string TurnRoutingKey,
+    string ScoresRoutingKey,
+    int Port = 5672)
 {
     public static RabbitMqConnectionOptions FromConfiguration(IConfiguration configuration) =>
         new(
             ReadRequired(configuration, "Host", "RABBITMQ_HOST"),
             ReadRequired(configuration, "UserName", "RABBITMQ_USERNAME"),
             ReadRequired(configuration, "Password", "RABBITMQ_PASSWORD"),
+            ReadRequired(configuration, "ExchangeName", "RABBITMQ_EXCHANGE"),
+            ReadRequired(configuration, "TurnRoutingKey", "RABBITMQ_TURN_ROUTING_KEY"),
+            ReadRequired(configuration, "ScoresRoutingKey", "RABBITMQ_SCORES_ROUTING_KEY"),
             ReadPort(configuration));
 
     private static int ReadPort(IConfiguration configuration)
