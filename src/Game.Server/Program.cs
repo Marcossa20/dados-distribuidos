@@ -21,15 +21,18 @@ builder.WebHost.UseUrls(serverAddress);
 builder.WebHost.ConfigureKestrel(options =>
     options.ConfigureEndpointDefaults(endpoint => endpoint.Protocols = HttpProtocols.Http2));
 
-// añadir servicios gRPC y registrar GameCoordinator y RandomDiceRoller como singleton
+// Servicios gRPC
+builder.Services.AddGrpc();
 
-//--------
+// Singleton para que todas las peticiones usen la misma partida
+builder.Services.AddSingleton<IDiceRoller, RandomDiceRoller>();
+builder.Services.AddSingleton<GameCoordinator>();
 
+var rabbitOptions = RabbitMqConnectionOptions.FromConfiguration(builder.Configuration);
+builder.Services.AddSingleton<IGameEventPublisher>(_ => new RabbitGameEventPublisher(rabbitOptions));
 
 await using var app = builder.Build();
-// mapear el servicio gRPC
-
-//--------
+app.MapGrpcService<GameGrpcService>();
 
 app.MapGet("/", () => "Servidor de juego gRPC.");
 await app.RunAsync();
