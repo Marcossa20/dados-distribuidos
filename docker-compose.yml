@@ -1,0 +1,32 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.3.6-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  server:
+    image: dados-server
+    build:
+      context: .
+      dockerfile: src/Game.Server/Dockerfile
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    ports:
+      - "5000:5000"
+    depends_on:
+      - rabbitmq
+
+  client:
+    image: dados-client
+    build:
+      context: .
+      dockerfile: src/Game.Client/Dockerfile
+    environment:
+      - GAME_SERVER_ADDRESS=http://server:5000
+      - RABBITMQ_HOST=rabbitmq
+    stdin_open: true
+    tty: true
+    # No arranca con "up": cada jugador lo lanza con "docker compose run"
+    profiles:
+      - cliente
